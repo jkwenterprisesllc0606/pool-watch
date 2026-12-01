@@ -1,0 +1,47 @@
+name: Pool watch
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: pool-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install --quiet pycognito "websockets>=13,<16"
+
+      - name: Load last check
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: pool-state-${{ github.run_id }}
+          restore-keys: pool-state-
+
+      - name: Check the pool
+        run: python pool_watch.py
+        env:
+          PENTAIR_EMAIL: ${{ secrets.PENTAIR_EMAIL }}
+          PENTAIR_PASSWORD: ${{ secrets.PENTAIR_PASSWORD }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          EVENT_NAME: ${{ github.event_name }}
+          STATE_FILE: state/state.json
+
+      - name: Save this check
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: pool-state-${{ github.run_id }}-${{ github.run_attempt }}
