@@ -250,10 +250,8 @@ def main():
     first_run = "last" not in state
 
     if not EMAIL or not PASSWORD:
+        # stay quiet until both secrets are added in GitHub
         print("PENTAIR_EMAIL or PENTAIR_PASSWORD secret is missing.")
-        notify(f"{PROPERTY}: pool monitor needs setup",
-               "The PENTAIR_EMAIL or PENTAIR_PASSWORD secret is missing in GitHub.",
-               priority="high")
         return
 
     try:
