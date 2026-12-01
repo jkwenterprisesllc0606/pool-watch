@@ -31,7 +31,7 @@ INSTALLATION_ID = os.environ.get("INSTALLATION_ID") or "254106"
 WS_URL = "wss://prod-api.intellicenter.com/client?id={id}&access-token={token}"
 
 EMAIL = os.environ.get("PENTAIR_EMAIL", "").strip()
-PASSWORD = os.environ.get("PENTAIR_PASSWORD", "")
+PASSWORD = os.environ.get("PENTAIR_PASSWORD", "").strip()
 TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 STATE_FILE = os.environ.get("STATE_FILE", "state/state.json")
 MANUAL_RUN = os.environ.get("EVENT_NAME") == "workflow_dispatch"
